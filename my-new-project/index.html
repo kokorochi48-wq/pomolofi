@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>POMODORO จับเวลา</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mitr:wght@300;500&display=swap');
+
+        body {
+            /* เปลี่ยนมาใช้ลิงก์รูปภาพโดยตรงจาก Pinterest */
+            background-image: url('https://i.pinimg.com/1200x/2e/aa/71/2eaa715b18d5f78ec67e4b39c4c77282.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Mitr', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85); /* ปรับความใสเล็กน้อยเพื่อให้เห็นพื้นหลังลางๆ */
+            padding: 40px;
+            border-radius: 35px;
+            border: 6px solid #ffb6c1; 
+            box-shadow: 0 12px 30px rgba(255, 182, 193, 0.5);
+            z-index: 1;
+            position: relative;
+        }
+
+        h1 {
+            color: #ff69b4; 
+            font-size: 38px;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        #timer {
+            font-size: 110px; 
+            font-weight: 500;
+            color: #ff80ab;
+            margin: 5px 0;
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 1), 
+                         4px 4px 0px rgba(255, 182, 193, 0.4);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            padding: 14px 30px;
+            font-size: 18px;
+            font-family: 'Mitr', sans-serif;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0px rgba(0,0,0,0.1);
+        }
+
+        .btn-start { background-color: #ffb6c1; }
+        .btn-start:hover { background-color: #ffc0cb; transform: translateY(-2px); }
+
+        .btn-pause { background-color: #b0e0e6; }
+        .btn-pause:hover { background-color: #afeeee; transform: translateY(-2px); }
+
+        .btn-reset { background-color: #dda0dd; }
+        .btn-reset:hover { background-color: #e6e6fa; transform: translateY(-2px); }
+
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0px rgba(0,0,0,0.1); }
+
+        .music-control {
+            margin-top: 25px;
+            background: none;
+            color: #ff69b4;
+            border: 2px solid #ffb6c1;
+            padding: 8px 20px;
+            font-size: 14px;
+            box-shadow: none;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(255, 240, 245, 0.1); /* ลดความเข้มของสีทับหน้าจอลงเล็กน้อย */
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="container">
+        <h1>POMODORO จับเวลา</h1>
+        <div id="timer">25:00</div>
+        
+        <div class="controls">
+            <button class="btn-start" onclick="startTimer()">เริ่มจับเวลา 🎵</button>
+            <button class="btn-pause" onclick="pauseTimer()">หยุดชั่วคราว</button>
+            <button class="btn-reset" onclick="resetTimer()">รีเซ็ต</button>
+        </div>
+
+        <button class="music-control" onclick="toggleMusic()">🎵 เปิด/ปิดเสียงเพลง</button>
+    </div>
+
+    <!-- ไฟล์เสียงยังคงใช้ชื่อ music.mp3 เหมือนเดิม -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        let timeLeft = 25 * 60;
+        let timerId;
+        let music = document.getElementById("bgMusic");
+        let isPlaying = false;
+
+        music.volume = 0.4; 
+
+        function updateDisplay() {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            document.getElementById('timer').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (timerId) return;
+            
+            music.play().catch(e => console.log("รอการตอบโต้จากผู้ใช้เพื่อให้เพลงเล่น"));
+            isPlaying = true;
+
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timerId);
+                    music.pause();
+                    alert("🌸 เย้! ครบเวลาแล้วค่ะ พักผ่อนก่อนนะ 🌸");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerId);
+            timerId = null;
+            music.pause();
+            isPlaying = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = 25 * 60;
+            updateDisplay();
+            music.currentTime = 0; 
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+            } else {
+                music.play();
+            }
+            isPlaying = !isPlaying;
+        }
+
+        updateDisplay();
+    </script>
+</body>
+</html>
